@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="阅存">
+  <defs><linearGradient id="a" x2=".9" y2="1"><stop stop-color="#af91fa"/><stop offset=".6" stop-color="#7152bc"/><stop offset="1" stop-color="#51359b"/></linearGradient></defs>
+  <rect width="96" height="96" rx="26" fill="url(#a)"/>
+  <path d="M18 25Q35 22 45 32V74Q34 65 18 67Z" fill="#fff"/>
+  <path d="M51 32Q61 22 78 25V67Q62 65 51 74Z" fill="#e3dcff"/>
+  <path d="M60 21H71V49L65.5 44 60 49Z" fill="#86e7cc"/>
+</svg>

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="pearl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="{{POLICY}}">
+  <title>阅存</title>
+  <style>{{STYLE}}</style>
+</head>
+<body>
+  <main class="workspace">
+    <aside class="glass sidebar" aria-labelledby="brand">
+      <div class="brand"><i aria-hidden="true"></i><h1 id="brand" data-text="阅存">阅存</h1></div>
+      <button id="add-source" class="pill primary"><span class="icon plus" aria-hidden="true"></span><span data-text="添加网址">添加网址</span></button>
+      <button id="update" class="pill primary"><span class="icon refresh" aria-hidden="true">↻</span><span data-text="获取更新">获取更新</span></button>
+      <div class="sources" aria-labelledby="source-heading">
+        <div class="sources-head">
+          <h2 id="source-heading" class="label" data-text="订阅源">订阅源</h2>
+          <button type="button" id="toggle-groups" aria-controls="source-list" hidden>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 5l5 5 5-5"/><path d="M7 19l5-5 5 5"/>
+            </svg>
+          </button>
+        </div>
+        <div id="source-list" class="source-list"></div>
+      </div>
+      <div class="side-actions">
+        <button id="edit-source" class="pill quiet" data-text="编辑来源">编辑来源</button>
+        <button id="open-folder" class="pill quiet" data-text="打开笔记存放目录">打开笔记存放目录</button>
+        <button id="connect-source" class="pill quiet" data-text="连接抖音" hidden>连接抖音</button>
+        <button id="delete-source" class="pill quiet danger-text" data-text="删除订阅">删除订阅</button>
+        <button id="settings" class="pill quiet" data-text="设置">设置</button>
+      </div>
+    </aside>
+    <section class="glass library" aria-labelledby="library-title">
+      <header class="library-head">
+        <h2 id="library-title" data-text="本地笔记">本地笔记</h2>
+        <div class="note-actions">
+          <button id="multi-note" class="pill tab quiet" disabled aria-pressed="false" data-text="多选">多选</button>
+          <button id="copy-note" class="pill tab quiet" disabled data-text="一键入库">一键入库</button>
+          <button id="remove-note" class="pill tab quiet danger-text" disabled data-text="删除">删除</button>
+        </div>
+      </header>
+      <div class="filter-head label"><label for="filter" data-text="筛选标题">筛选标题</label><span id="selection-count" role="status" hidden></span></div>
+      <div class="search"><span class="icon magnifier" aria-hidden="true"></span><input id="filter" type="search" autocomplete="off"></div>
+      <div id="note-list" class="note-list" aria-labelledby="library-title"></div>
+    </section>
+    <section id="reader" class="glass reader" aria-labelledby="source-title">
+      <header id="note-head" class="reader-head">
+        <div><h2 id="source-title">本地知识库</h2><p id="source-detail" class="muted"></p></div>
+      </header>
+      <header id="activity-head" class="reader-head" hidden>
+        <h2 id="activity-title" data-text="更新记录">更新记录</h2>
+        <button id="back-to-reading" class="pill quiet" aria-controls="preview">← <span data-text="返回阅读">返回阅读</span></button>
+      </header>
+      <nav id="reader-tabs" class="tabs" aria-label="Preview and activity">
+        <button id="preview-tab" class="pill tab cool" aria-controls="preview">Markdown</button>
+        <button id="activity-tab" class="pill tab warm" aria-controls="activity" data-text="更新记录">更新记录</button>
+      </nav>
+      <div id="preview" class="glass well" tabindex="0"><article id="article" class="prose"></article></div>
+      <div id="activity" class="glass well" tabindex="0" hidden><pre id="log"></pre></div>
+      <footer class="reader-footer">
+        <span id="status" class="muted" role="status"></span>
+        <button id="open-note" class="pill primary" data-text="打开 Markdown">打开 Markdown</button>
+      </footer>
+    </section>
+  </main>
+
+  <dialog id="settings-dialog" class="glass dialog">
+    <form id="settings-form">
+      <header class="dialog-head"><h2 data-text="设置">设置</h2><button class="dismiss" type="button" data-close aria-label="关闭">×</button></header>
+      <nav class="tabs settings-tabs" aria-label="Settings sections">
+        <button type="button" class="pill tab cool" data-settings-tab="looks" data-text="外观与语言">外观与语言</button>
+        <button type="button" class="pill tab cool" data-settings-tab="models" data-text="转写模型">转写模型</button>
+        <button type="button" class="pill tab warm" data-settings-tab="storage" data-text="存储">存储</button>
+        <button type="button" class="pill tab cool" data-settings-tab="platform" data-text="平台连接">平台连接</button>
+        <button type="button" class="pill tab cool" data-settings-tab="about" data-text="关于阅存">关于阅存</button>
+      </nav>
+      <div id="looks" class="settings-pane">
+        <label><span data-text="界面语言">界面语言</span><select id="language"><option value="zh">简体中文</option><option value="en">English</option></select></label>
+        <label><span data-text="界面皮肤">界面皮肤</span><select id="theme">
+          <option value="pearl" data-text="暖雾">暖雾</option><option value="mist" data-text="浅蓝">浅蓝</option><option value="night" data-text="夜间">夜间</option>
+        </select></label>
+      </div>
+      <div id="models" class="settings-pane" hidden>
+        <label><span data-text="转写方式">转写方式</span><select id="transcription-mode">
+          <option value="local" data-text="本机 Whisper">本机 Whisper</option>
+          <option value="api" data-text="兼容 OpenAI 的转写 API">兼容 OpenAI 的转写 API</option>
+        </select></label>
+        <div id="transcription-local">
+          <label><span data-text="本机模型">本机模型</span><select id="transcription-local-model">
+            <option>tiny</option><option>base</option><option>small</option><option>medium</option>
+            <option>large-v3</option><option>turbo</option>
+          </select></label>
+          <p class="muted" data-text="在电脑上识别口播，无 API 费用。首次使用新模型时下载权重。">在电脑上识别口播，无 API 费用。首次使用新模型时下载权重。</p>
+        </div>
+        <div id="transcription-api" hidden>
+          <label><span data-text="API 基础地址">API 基础地址</span><input id="transcription-base" inputmode="url" placeholder="https://api.openai.com/v1"></label>
+          <label><span data-text="转写模型 ID">转写模型 ID</span><input id="transcription-model-id" placeholder="gpt-transcribe"></label>
+          <label><span>API Key</span><input id="transcription-key" type="password" autocomplete="off" spellcheck="false"></label>
+          <p id="transcription-key-status" class="muted"></p>
+          <p class="muted" data-text="缺少原字幕时，音频会发送到所填服务商，可能产生费用。请填写支持语音转写的模型。">缺少原字幕时，音频会发送到所填服务商，可能产生费用。请填写支持语音转写的模型。</p>
+        </div>
+        <label id="transcription-clear-row" class="check" hidden>
+          <input id="transcription-clear" type="checkbox"><span data-text="清除已保存的 API Key">清除已保存的 API Key</span>
+        </label>
+      </div>
+      <div id="storage" class="settings-pane" hidden>
+        <dl>
+          <dt data-text="应用与运行环境">应用与运行环境</dt><dd id="size-app">—</dd>
+          <dt data-text="配置与本地数据">配置与本地数据</dt><dd id="size-data">—</dd>
+          <dt data-text="缓存与临时下载">缓存与临时下载</dt><dd id="size-cache">—</dd>
+          <dt data-text="归档笔记与图片">归档笔记与图片</dt><dd id="size-archive">—</dd>
+          <dt class="total" data-text="合计">合计</dt><dd id="size-total" class="total">—</dd>
+        </dl>
+        <p id="storage-status" class="muted"></p>
+        <button id="refresh-storage" class="pill quiet" type="button" data-text="刷新">刷新</button>
+      </div>
+      <div id="platform" class="settings-pane" hidden>
+        <p data-text="抖音要求登录时，请在专用浏览器中完成扫码或验证。完成后关闭窗口，再点击获取更新。">抖音要求登录时，请在专用浏览器中完成扫码或验证。完成后关闭窗口，再点击获取更新。</p>
+        <button id="connect-platform" class="pill quiet platform-action" type="button" data-text="连接抖音">连接抖音</button>
+      </div>
+      <div id="about" class="settings-pane" hidden>V1.0.0</div>
+      <footer class="dialog-footer"><span id="settings-error" class="error" role="alert"></span><button class="pill primary" data-text="保存设置">保存设置</button></footer>
+    </form>
+  </dialog>
+
+  <dialog id="source-dialog" class="glass dialog">
+    <form id="source-form">
+      <header class="dialog-head"><h2 id="source-form-title">添加网址</h2><button class="dismiss" type="button" data-close aria-label="关闭">×</button></header>
+      <div class="settings-pane">
+        <label><span data-text="订阅平台">订阅平台</span><select id="source-platform" required></select></label>
+        <label><span data-text="自定义名称（用作文件夹名）">自定义名称（用作文件夹名）</span><input id="source-name" required maxlength="64"></label>
+        <label><span id="source-url-label">博主主页链接</span><input id="source-url" inputmode="url" required></label>
+        <label><span data-text="笔记存储路径">笔记存储路径</span><input id="source-root" required autocomplete="off" spellcheck="false" aria-describedby="root-help"><span id="root-help" class="muted label" data-text="将在此目录下按自定义名称创建子文件夹。"></span></label>
+        <label hidden><span data-text="其他平台的 RSS / Atom 地址（公众号需要填写）">其他平台的 RSS / Atom 地址（公众号需要填写）</span><input id="source-feed" inputmode="url"></label>
+        <label class="check" hidden><input id="source-full" type="checkbox"><span data-text="订阅源的 description 字段提供全文">订阅源的 description 字段提供全文</span></label>
+        <p class="muted" data-text="X 自动归档 Articles。抖音支持博主主页短链，下载视频并生成口播笔记。">X 自动归档 Articles。抖音支持博主主页短链，下载视频并生成口播笔记。</p>
+      </div>
+      <footer class="dialog-footer"><span id="source-error" class="error" role="alert"></span><button id="save-source" class="pill primary">添加并回填</button></footer>
+    </form>
+  </dialog>
+  <dialog id="delete-dialog" class="glass dialog" aria-labelledby="delete-title" aria-describedby="delete-message">
+    <form id="delete-form">
+      <header class="dialog-head"><h2 id="delete-title" data-text="删除订阅">删除订阅</h2></header>
+      <p id="delete-message"></p>
+      <footer class="dialog-footer">
+        <span id="delete-error" class="error" role="alert"></span>
+        <button class="pill quiet" type="button" data-close autofocus data-text="取消">取消</button>
+        <button id="confirm-delete" class="pill danger" data-text="删除订阅">删除订阅</button>
+      </footer>
+    </form>
+  </dialog>
+  <dialog id="raw-dialog" class="glass dialog" aria-labelledby="raw-heading">
+    <form id="raw-form">
+      <header class="dialog-head"><h2 id="raw-heading" data-text="设置知识库路径"></h2></header>
+      <div class="settings-pane">
+        <label><span data-text="知识库路径"></span><input id="raw-path" required autocomplete="off" spellcheck="false" placeholder="C:\Notes" autofocus></label>
+        <p class="muted" data-text="可输入知识库根目录或 Raw 目录。缺少 Raw 时会自动创建，保存后继续为笔记命名。"></p>
+      </div>
+      <footer class="dialog-footer">
+        <span id="raw-error" class="error" role="alert"></span>
+        <button class="pill quiet" type="button" data-close data-text="取消"></button>
+        <button class="pill primary" id="save-raw" type="submit" data-text="保存并继续"></button>
+      </footer>
+    </form>
+  </dialog>
+  <dialog id="copy-dialog" class="glass dialog" aria-labelledby="copy-heading">
+    <form id="copy-form">
+      <header class="dialog-head"><h2 id="copy-heading" data-text="一键入库">一键入库</h2></header>
+      <p class="muted" data-text="新名称仅用于 Raw 中的副本，自动添加 .md 后缀。"></p>
+      <div id="copy-fields"></div>
+      <footer class="dialog-footer">
+        <span id="copy-error" class="error" role="alert"></span>
+        <button class="pill quiet" type="button" data-close data-text="取消">取消</button>
+        <button class="pill primary" id="confirm-copy" type="submit" data-text="确认">确认</button>
+      </footer>
+    </form>
+  </dialog>
+  <dialog id="remove-dialog" class="glass dialog" aria-labelledby="remove-heading" aria-describedby="remove-title remove-warning">
+    <header class="dialog-head"><h2 id="remove-heading" data-text="删除本地笔记">删除本地笔记</h2></header>
+    <p id="remove-title"></p>
+    <p id="remove-warning" data-text="将永久删除本地 Markdown 和专属图片、视频。已入库的副本不受影响。"></p>
+    <footer class="dialog-footer">
+      <span id="remove-error" class="error" role="alert"></span>
+      <button class="pill quiet" data-close autofocus data-text="取消">取消</button>
+      <button id="confirm-remove" class="pill danger" data-text="永久删除">永久删除</button>
+    </footer>
+  </dialog>
+  <script>{{SCRIPT}}</script>
+</body>
+</html>
